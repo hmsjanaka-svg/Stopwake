@@ -10,8 +10,8 @@
 <header class="hero"><div class="brand"><div class="logo">⌖</div>StopWake</div><div class="tag">LOCATION-BASED ALARM</div><h1>Sleep peacefully.<br>Wake at your stop.</h1><p>Choose where you're going. StopWake watches your distance and alerts you as you approach.</p></header>
 <section class="panel"><span class="label">YOUR DESTINATION</span><p class="destination" id="destName">Kurunegala</p><p class="sub">Sri Lanka · Demo destination</p><div style="height:13px"></div><label class="label" for="destination">Choose a demo destination</label><select class="select" id="destination"><option value="7.4863,80.3623,Kurunegala">Kurunegala</option><option value="6.9271,79.8612,Colombo Fort">Colombo Fort</option><option value="7.2906,80.6337,Kandy">Kandy</option><option value="6.0535,80.2210,Galle">Galle</option></select></section>
 <section class="panel"><span class="label">WHEN SHOULD WE ALERT YOU?</span><div class="distances" id="distances"><button class="distance" data-km="5">5 km</button><button class="distance" data-km="2">2 km</button><button class="distance active" data-km="1">1 km</button><button class="distance" data-km="0.5">500 m</button></div><p class="sub" style="margin-top:10px">You'll receive an alert when your phone's GPS estimates that you're within this distance.</p></section>
-<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">🔔</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">🔔 Test sound + voice alert</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 0.2: destination alerts use a sound and spoken announcement. Test the alert first. Keep this page open and your iPhone awake; background tracking and reliable locked-screen alarms are not included.</div></section>
-<p class="footer">StopWake prototype · Version 0.2</p>
+<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">🔔</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">🔔 Test sound + voice alert</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 0.3: improved audio activation and clearer test feedback. Tap the test button, turn up media volume, and keep Safari open. iPhone web pages do not provide dependable vibration or locked-screen alarms.</div></section>
+<p class="footer">StopWake prototype · Version 0.3</p>
 </main>
 <script>
 let radius=1,watchId=null,alerted=false,audioContext=null;
@@ -21,11 +21,52 @@ $('destination').addEventListener('change',()=>{$('destName').textContent=destin
 document.querySelectorAll('.distance').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.distance').forEach(x=>x.classList.remove('active'));b.classList.add('active');radius=+b.dataset.km;}));
 function distanceKm(a,b,c,d){const R=6371,rad=x=>x*Math.PI/180;const p=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 2*R*Math.atan2(Math.sqrt(p),Math.sqrt(1-p));}
 function setStatus(title,detail,live){$('statusTitle').textContent=title;$('statusText').textContent=detail;$('dot').classList.toggle('live',!!live);}
-function unlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){if(!audioContext)audioContext=new C();if(audioContext.state==='suspended')audioContext.resume();}}catch(e){}}
-function ring(){try{if(!audioContext)unlockAudio();if(!audioContext)return;const ctx=audioContext;[0,.38,.76,1.14].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.setValueAtTime(.001,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(.22,ctx.currentTime+t+.025);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.27);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.29);});if('vibrate'in navigator)navigator.vibrate([350,150,350,150,500]);}catch(e){}}
-function speakDestination(name){if(!('speechSynthesis'in window))return false;try{window.speechSynthesis.cancel();const msg=new SpeechSynthesisUtterance('You are approaching '+name+'. Please get ready to get off.');msg.lang='en-US';msg.rate=.9;msg.pitch=1;msg.volume=1;window.speechSynthesis.speak(msg);return true;}catch(e){return false;}}
-function playCombinedAlert(name){ring();const spoken=speakDestination(name);if(!spoken){$('notice').textContent='Sound alert played. Voice announcements are not supported by this browser.';}else{$('notice').textContent='Destination alert: sound and voice announcement started. Please check with the driver or conductor before getting off.';}}
-$('testAlert').addEventListener('click',()=>{unlockAudio();playCombinedAlert(destination().name);setStatus('Testing destination alert','You should hear a chime and spoken announcement.',false);});
-$('start').addEventListener('click',()=>{if(!navigator.geolocation){setStatus('Location unavailable','This browser does not support GPS.',false);return;}if(watchId!==null)return;unlockAudio();alerted=false;setStatus('Requesting location…','Please allow location access.',true);$('notice').textContent='GPS monitoring is active while this page remains open. Keep Safari in the foreground. Sound and voice are enabled for this session.';watchId=navigator.geolocation.watchPosition(pos=>{const d=destination(),km=distanceKm(pos.coords.latitude,pos.coords.longitude,d.lat,d.lon);$('distanceReadout').classList.remove('hidden');$('distanceValue').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';setStatus('Monitoring your journey','GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m',true);if(km<=radius&&!alerted){alerted=true;setStatus('You have reached '+d.name,'Destination alert: sound + voice.',false);playCombinedAlert(d.name);if('Notification'in window&&Notification.permission==='granted')new Notification('StopWake: '+d.name,{body:'You are approaching your destination. Please get ready to get off.'});}},err=>{setStatus('Could not get location',err.message+' Check Safari location permission.',false);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});$('start').classList.add('hidden');$('stop').classList.remove('hidden');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});});
+function getAudioContext(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C) throw new Error('Web Audio is not available in this browser.');
+  if(!audioContext) audioContext=new C();
+  return audioContext;
+}
+async function playChime(){
+  const ctx=getAudioContext();
+  if(ctx.state!=='running') await ctx.resume();
+  if(ctx.state!=='running') throw new Error('iPhone audio is still paused. Tap the test button again and check media volume.');
+  const now=ctx.currentTime;
+  [0,.42,.84,1.26].forEach((t)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.setValueAtTime(880,now+t);
+    osc.connect(gain); gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0.0001,now+t);
+    gain.gain.linearRampToValueAtTime(0.28,now+t+.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+t+.34);
+    osc.start(now+t); osc.stop(now+t+.36);
+  });
+}
+function speakDestination(name){
+  if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance==='undefined') return false;
+  try{
+    window.speechSynthesis.cancel();
+    const msg=new SpeechSynthesisUtterance('You are approaching '+name+'. Please get ready to get off.');
+    msg.lang='en-US'; msg.rate=.88; msg.pitch=1; msg.volume=1;
+    window.speechSynthesis.speak(msg);
+    return true;
+  }catch(e){return false;}
+}
+async function playCombinedAlert(name){
+  const voiceAvailable=speakDestination(name);
+  try{
+    await playChime();
+    $('notice').textContent=voiceAvailable
+      ? 'Chime requested and voice announcement sent to iPhone speech. If silent, turn up media volume and tap Test again. Vibration is not supported reliably by iPhone Safari.'
+      : 'Chime requested. Voice announcements are not supported by this browser. Vibration is not supported reliably by iPhone Safari.';
+  }catch(e){
+    $('notice').textContent='Could not play the chime: '+e.message+' Turn up media volume, make sure Silent Mode is off, then tap Test again.';
+  }
+}
+$('testAlert').addEventListener('click',()=>{
+  setStatus('Testing sound + voice','Chime and spoken announcement requested.',false);
+  playCombinedAlert(destination().name);
+});
+$('start').addEventListener('click',()=>{if(!navigator.geolocation){setStatus('Location unavailable','This browser does not support GPS.',false);return;}if(watchId!==null)return;try{getAudioContext().resume();}catch(e){}alerted=false;setStatus('Requesting location…','Please allow location access.',true);$('notice').textContent='GPS monitoring is active only while this page remains open. Keep Safari in the foreground. Test sound + voice before relying on the prototype.';watchId=navigator.geolocation.watchPosition(pos=>{const d=destination(),km=distanceKm(pos.coords.latitude,pos.coords.longitude,d.lat,d.lon);$('distanceReadout').classList.remove('hidden');$('distanceValue').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';setStatus('Monitoring your journey','GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m',true);if(km<=radius&&!alerted){alerted=true;setStatus('You have reached '+d.name,'Destination alert: sound + voice.',false);playCombinedAlert(d.name);if('Notification'in window&&Notification.permission==='granted')new Notification('StopWake: '+d.name,{body:'You are approaching your destination. Please get ready to get off.'});}},err=>{setStatus('Could not get location',err.message+' Check Safari location permission.',false);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});$('start').classList.add('hidden');$('stop').classList.remove('hidden');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});});
 $('stop').addEventListener('click',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');$('distanceReadout').classList.add('hidden');setStatus('Alarm stopped','Choose your destination and start again.',false);});
 </script></body></html>
