@@ -10,8 +10,8 @@
 <header class="hero"><div class="brand"><div class="logo">⌖</div>StopWake</div><div class="tag">LOCATION-BASED ALARM</div><h1>Sleep peacefully.<br>Wake at your stop.</h1><p>Choose where you're going. StopWake watches your distance and alerts you as you approach.</p></header>
 <section class="panel"><span class="label">YOUR DESTINATION</span><p class="destination" id="destName">Kurunegala</p><p class="sub">Sri Lanka · Demo destination</p><div style="height:13px"></div><label class="label" for="destination">Choose a demo destination</label><select class="select" id="destination"><option value="7.4863,80.3623,Kurunegala">Kurunegala</option><option value="6.9271,79.8612,Colombo Fort">Colombo Fort</option><option value="7.2906,80.6337,Kandy">Kandy</option><option value="6.0535,80.2210,Galle">Galle</option></select></section>
 <section class="panel"><span class="label">WHEN SHOULD WE ALERT YOU?</span><div class="distances" id="distances"><button class="distance" data-km="5">5 km</button><button class="distance" data-km="2">2 km</button><button class="distance active" data-km="1">1 km</button><button class="distance" data-km="0.5">500 m</button></div><p class="sub" style="margin-top:10px">You'll receive an alert when your phone's GPS estimates that you're within this distance.</p></section>
-<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">🔔</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">🔔 Test voice announcement</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 0.5: announces the destination directly using voice, without a “Ding, ding, ding!” cue. Keep Safari open; background and locked-screen alarms are not supported reliably.</div></section>
-<p class="footer">StopWake prototype · Version 0.5</p>
+<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">📍</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">Test voice announcement</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 0.6: voice announcement only. No chime or sound effect is included. Keep Safari open; background and locked-screen alarms are not supported reliably.</div></section>
+<p class="footer">StopWake prototype · Version 0.6</p>
 </main>
 <script>
 let radius=1,watchId=null,alerted=false;
@@ -31,7 +31,7 @@ function speakDestination(name){
     const announcement=new SpeechSynthesisUtterance('You are approaching '+name+'. Please get ready to get off.');
     announcement.lang='en-US'; announcement.rate=0.88; announcement.pitch=1; announcement.volume=1;
     window.speechSynthesis.speak(announcement);
-    $('notice').textContent='Voice announcement only: You are approaching '+name+'. Please get ready to get off. Vibration and locked-screen alarms are not reliable.';
+    $('notice').textContent='Voice announcement only: You are approaching '+name+'. Please get ready to get off. No chime or sound effect is played.';
     return true;
   }catch(e){$('notice').textContent='Could not start the spoken alert: '+e.message;return false;}
 }
