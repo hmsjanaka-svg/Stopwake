@@ -9,15 +9,56 @@
 <body><main class="app">
 <header class="hero"><div class="brand"><div class="logo">⌖</div>StopWake</div><div class="tag">LOCATION-BASED ALARM</div><h1>Sleep peacefully.<br>Wake at your stop.</h1><p>Choose where you're going. StopWake watches your distance and alerts you as you approach.</p></header>
 <section class="panel"><span class="label">YOUR DESTINATION</span><p class="destination" id="destName">Kurunegala</p><p class="sub">Sri Lanka · Demo destination</p><div style="height:13px"></div><label class="label" for="destination">Choose a saved demo destination</label><select class="select" id="destination"><option value="7.4863,80.3623,Kurunegala">Kurunegala</option><option value="6.9271,79.8612,Colombo Fort">Colombo Fort</option><option value="7.2906,80.6337,Kandy">Kandy</option><option value="6.0535,80.2210,Galle">Galle</option></select><div style="height:14px"></div><label class="label" for="placeSearch">Or search for a destination in Sri Lanka</label><div class="searchrow"><input id="placeSearch" type="search" placeholder="e.g. Anuradhapura"><button id="searchButton" type="button">Search</button></div><div id="searchStatus" class="sub" aria-live="polite" style="margin-top:8px">Search results will appear below. You must choose one.</div><div id="searchResults" class="results" role="group" aria-label="Matching destinations"></div><div id="selectedPlace" class="selected-place hidden" aria-live="polite"></div><div class="map-wrap"><div class="map-tools"><strong style="font-size:13px">Choose on the map</strong><button type="button" id="useMapPin">Use map pin</button></div><div id="destinationMap" aria-label="Interactive destination map"></div><p class="map-hint">Tap a search-result marker to select it, or tap anywhere on the map and choose “Use map pin”. Map data © OpenStreetMap contributors.</p></div><p class="attribution">Place search by OpenStreetMap contributors. Search results may include towns, stations, bus stands and landmarks.</p></section>
+<section class="panel">
+  <span class="label">YOUR CURRENT LOCATION</span>
+  <div class="row">
+    <div>
+      <strong id="currentLocationTitle">Detecting your location…</strong>
+      <p class="sub" id="currentLocationText">Please allow location access when Safari asks.</p>
+    </div>
+    <button class="test" id="locateMe" type="button" style="width:auto;margin:0">Refresh</button>
+  </div>
+</section>
 <section class="panel"><span class="label">WHEN SHOULD WE ALERT YOU?</span><div class="distances" id="distances"><button class="distance" data-km="5">5 km</button><button class="distance" data-km="2">2 km</button><button class="distance active" data-km="1">1 km</button><button class="distance" data-km="0.5">500 m</button></div><p class="sub" style="margin-top:10px">You'll receive an alert when your phone's GPS estimates that you're within this distance.</p></section>
-<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">📍</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">Test voice announcement</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 0.9: choose a destination from search results or the interactive map. Voice announcement only. No chime or sound effect is included. Keep Safari open; background and locked-screen alarms are not supported reliably.</div></section>
-<p class="footer">StopWake prototype · Version 0.9</p>
+<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">📍</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">Test voice announcement</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 1.0: automatically detects your current location when the page opens. Choose a destination from search results or the interactive map. Voice announcement only. No chime or sound effect is included. Keep Safari open; background and locked-screen alarms are not supported reliably.</div></section>
+<p class="footer">StopWake prototype · Version 1.0</p>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let radius=1,watchId=null,alerted=false,customDestination=null,map=null,resultMarkers=[],pinMarker=null,pendingPin=null;
+let radius=1,watchId=null,alerted=false,customDestination=null,map=null,resultMarkers=[],pinMarker=null,pendingPin=null,currentMarker=null,lastPosition=null;
 const $=id=>document.getElementById(id);
 const destination=()=>{if(customDestination)return customDestination;const [lat,lon,name]=$('destination').value.split(',');return {lat:+lat,lon:+lon,name}};
+function showCurrentLocation(pos){
+  lastPosition=pos;
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  $('currentLocationTitle').textContent='Current location detected';
+  $('currentLocationText').textContent='GPS accuracy approximately '+Math.round(pos.coords.accuracy)+' metres.';
+  if(map){
+    if(currentMarker) currentMarker.setLatLng([lat,lon]);
+    else{
+      currentMarker=L.circleMarker([lat,lon],{radius:9,color:'#ffffff',weight:3,fillColor:'#1677e8',fillOpacity:1}).addTo(map);
+      currentMarker.bindPopup('Your current location');
+    }
+  }
+}
+function detectCurrentLocation(){
+  if(!navigator.geolocation){
+    $('currentLocationTitle').textContent='Location unavailable';
+    $('currentLocationText').textContent='This browser does not support location services.';
+    return;
+  }
+  $('currentLocationTitle').textContent='Detecting your location…';
+  $('currentLocationText').textContent='Allow location access in Safari if prompted.';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    showCurrentLocation(pos);
+    if(map) map.setView([pos.coords.latitude,pos.coords.longitude],13);
+  },err=>{
+    $('currentLocationTitle').textContent='Could not detect location';
+    $('currentLocationText').textContent=err.code===1
+      ? 'Location permission was denied. Enable it in iPhone Settings > Privacy & Security > Location Services > Safari Websites.'
+      : 'Check Location Services and your connection, then tap Refresh.';
+  },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
 function initMap(){
   if(!window.L){$('notice').textContent='The map could not load. Search results remain available for choosing a destination.';return;}
   map=L.map('destinationMap').setView([7.8731,80.7718],7);
@@ -49,6 +90,8 @@ $('destination').addEventListener('change',()=>{
   $('selectedPlace').classList.add('hidden');
 });
 initMap();
+detectCurrentLocation();
+$('locateMe').addEventListener('click',detectCurrentLocation);
 $('useMapPin').addEventListener('click',async()=>{
   if(!pendingPin){$('searchStatus').textContent='Tap a point on the map first.';return;}
   const {lat,lng}=pendingPin;let name='Selected map location',display=lat.toFixed(5)+', '+lng.toFixed(5);
@@ -106,6 +149,6 @@ $('testAlert').addEventListener('click',()=>{
   setStatus('Testing voice alert','Destination announcement requested.',false);
   playVoiceAlert(destination().name);
 });
-$('start').addEventListener('click',()=>{if(!navigator.geolocation){setStatus('Location unavailable','This browser does not support GPS.',false);return;}if(watchId!==null)return;alerted=false;setStatus('Requesting location…','Please allow location access.',true);$('notice').textContent='GPS monitoring is active only while this page remains open. Keep Safari in the foreground. Test the spoken alert before using this prototype.';watchId=navigator.geolocation.watchPosition(pos=>{const d=destination(),km=distanceKm(pos.coords.latitude,pos.coords.longitude,d.lat,d.lon);$('distanceReadout').classList.remove('hidden');$('distanceValue').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';setStatus('Monitoring your journey','GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m',true);if(km<=radius&&!alerted){alerted=true;setStatus('You have reached '+d.name,'Destination voice announcement.',false);playVoiceAlert(d.name);if('Notification'in window&&Notification.permission==='granted')new Notification('StopWake: '+d.name,{body:'You are approaching your destination. Please get ready to get off.'});}},err=>{setStatus('Could not get location',err.message+' Check Safari location permission.',false);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});$('start').classList.add('hidden');$('stop').classList.remove('hidden');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});});
+$('start').addEventListener('click',()=>{if(!navigator.geolocation){setStatus('Location unavailable','This browser does not support GPS.',false);return;}if(watchId!==null)return;alerted=false;setStatus('Requesting location…','Please allow location access.',true);$('notice').textContent='GPS monitoring is active only while this page remains open in Safari. Locking the iPhone or switching away may pause monitoring; this web prototype is not a reliable background alarm. Test the spoken alert before using this prototype.';watchId=navigator.geolocation.watchPosition(pos=>{showCurrentLocation(pos);const d=destination(),km=distanceKm(pos.coords.latitude,pos.coords.longitude,d.lat,d.lon);$('distanceReadout').classList.remove('hidden');$('distanceValue').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';setStatus('Monitoring your journey','GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m',true);if(km<=radius&&!alerted){alerted=true;setStatus('You have reached '+d.name,'Destination voice announcement.',false);playVoiceAlert(d.name);if('Notification'in window&&Notification.permission==='granted')new Notification('StopWake: '+d.name,{body:'You are approaching your destination. Please get ready to get off.'});}},err=>{setStatus('Could not get location',err.message+' Check Safari location permission.',false);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});$('start').classList.add('hidden');$('stop').classList.remove('hidden');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});});
 $('stop').addEventListener('click',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');$('distanceReadout').classList.add('hidden');setStatus('Alarm stopped','Choose your destination and start again.',false);});
 </script></body></html>
