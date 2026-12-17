@@ -5,10 +5,18 @@
 <meta name="theme-color" content="#10243a"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><title>StopWake – Location Alarm</title>
 <style>
 :root{--navy:#10243a;--teal:#13b89a;--ink:#142235;--muted:#6c7b8d;--line:#e4eaf0;--bg:#f3f6f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}.app{max-width:480px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 18px calc(24px + env(safe-area-inset-bottom))}.hero{margin:0 -18px;padding:26px 22px 30px;background:var(--navy);color:white;border-radius:0 0 26px 26px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px}.logo{width:38px;height:38px;border-radius:13px;background:#1c4355;display:grid;place-items:center;color:#6de4cb;font-size:22px}.tag{margin-top:23px;color:#75dfca;font-size:11px;font-weight:700;letter-spacing:1.5px}.hero h1{font-size:29px;line-height:1.12;margin:9px 0}.hero p{color:#c1d0df;font-size:14px;line-height:1.5;margin:0}.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:18px;margin-top:16px;box-shadow:0 5px 18px #132b4210}.label{display:block;font-size:12px;font-weight:700;color:#64758a;margin-bottom:9px}.destination{font-size:19px;font-weight:750;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.45}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:15px} .searchrow{display:flex;gap:8px;margin-top:12px;width:100%;min-width:0}.searchrow input{display:block;min-width:0;flex:1 1 auto;width:0;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px}.searchrow button{flex:0 0 auto;min-height:44px;border:0;border-radius:12px;padding:0 14px;background:var(--navy);color:#fff;font-weight:700}.results{display:grid;gap:8px;margin-top:10px;width:100%;min-width:0}.result{display:block;width:100%;min-width:0;text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;color:var(--ink);font-size:13px;overflow-wrap:anywhere}.result:focus{outline:3px solid #13b89a55;border-color:var(--teal)}.result small{display:block;color:var(--muted);margin-top:5px;line-height:1.35}.selected-place{margin-top:10px;padding:11px;border-radius:11px;background:#e7faf5;border:1px solid #b8eadc;font-size:13px;line-height:1.4}.selected-place strong{display:block;color:#087c68;margin-bottom:3px}@media(max-width:360px){.searchrow{flex-direction:column}.searchrow input,.searchrow button{width:100%;flex:auto;min-height:44px}}.attribution{font-size:10px;color:var(--muted);margin-top:8px}.map-wrap{margin-top:14px}.map-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.map-tools button{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;font-weight:700;color:var(--ink)}#destinationMap{height:280px;width:100%;border:1px solid var(--line);border-radius:14px;z-index:1}.map-hint{font-size:11px;color:var(--muted);line-height:1.4}.result[aria-pressed="true"]{border-color:var(--teal);background:#f2fcf9}.distances{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.distance{padding:12px 3px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:#526174}.distance.active{background:#e7faf5;border-color:var(--teal);color:#087c68}.primary{width:100%;border:0;border-radius:14px;padding:16px;background:var(--teal);color:#062b28;font-size:16px;font-weight:800;margin-top:16px}.secondary{background:#eaf0f5;color:#26394d}.test{width:100%;border:1px solid #cbd8e3;border-radius:13px;padding:13px;background:#fff;color:#26394d;font-size:14px;font-weight:750;margin-top:10px}.status{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#9aa8b7}.dot.live{background:#13b89a;box-shadow:0 0 0 5px #13b89a20}.status strong{font-size:14px}.status small{display:block;color:var(--muted);margin-top:3px}.notice{font-size:12px;line-height:1.5;color:#64758a;background:#f1f5f8;border-radius:12px;padding:12px;margin-top:14px}.hidden{display:none}.big{font-size:28px;font-weight:800;margin:8px 0}.footer{text-align:center;color:#8b98a7;font-size:11px;margin:18px 0}
+
+.journey-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.journey-grid>div{background:#f4f8fa;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.journey-grid small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.5px}
+.journey-grid strong{display:block;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+.progress-track{height:7px;background:#e9eff3;border-radius:99px;overflow:hidden;margin-top:13px}
+.progress-track>div{height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .35s}
+#destinationMap{height:300px}
 </style></head>
 <body><main class="app">
 <header class="hero"><div class="brand"><div class="logo">⌖</div>StopWake</div><div class="tag">LOCATION-BASED ALARM</div><h1>Sleep peacefully.<br>Wake at your stop.</h1><p>Choose where you're going. StopWake watches your distance and alerts you as you approach.</p></header>
-<section class="panel"><span class="label">YOUR DESTINATION</span><p class="destination" id="destName">Kurunegala</p><p class="sub">Sri Lanka · Demo destination</p><div style="height:13px"></div><label class="label" for="destination">Choose a saved demo destination</label><select class="select" id="destination"><option value="7.4863,80.3623,Kurunegala">Kurunegala</option><option value="6.9271,79.8612,Colombo Fort">Colombo Fort</option><option value="7.2906,80.6337,Kandy">Kandy</option><option value="6.0535,80.2210,Galle">Galle</option></select><div style="height:14px"></div><label class="label" for="placeSearch">Or search for a destination in Sri Lanka</label><div class="searchrow"><input id="placeSearch" type="search" placeholder="e.g. Anuradhapura"><button id="searchButton" type="button">Search</button></div><div id="searchStatus" class="sub" aria-live="polite" style="margin-top:8px">Search results will appear below. You must choose one.</div><div id="searchResults" class="results" role="group" aria-label="Matching destinations"></div><div id="selectedPlace" class="selected-place hidden" aria-live="polite"></div><div class="map-wrap"><div class="map-tools"><strong style="font-size:13px">Choose on the map</strong><button type="button" id="useMapPin">Use map pin</button></div><div id="destinationMap" aria-label="Interactive destination map"></div><p class="map-hint">Tap a search-result marker to select it, or tap anywhere on the map and choose “Use map pin”. Map data © OpenStreetMap contributors.</p></div><p class="attribution">Place search by OpenStreetMap contributors. Search results may include towns, stations, bus stands and landmarks.</p></section>
+<section class="panel"><span class="label">YOUR DESTINATION</span><p class="destination" id="destName">Kurunegala</p><p class="sub" id="destDetail">Sri Lanka · Choose a saved place or search below</p><div style="height:13px"></div><label class="label" for="destination">Choose a saved demo destination</label><select class="select" id="destination"><option value="7.4863,80.3623,Kurunegala">Kurunegala</option><option value="6.9271,79.8612,Colombo Fort">Colombo Fort</option><option value="7.2906,80.6337,Kandy">Kandy</option><option value="6.0535,80.2210,Galle">Galle</option></select><div style="height:14px"></div><label class="label" for="placeSearch">Or search for a destination in Sri Lanka</label><div class="searchrow"><input id="placeSearch" type="search" placeholder="e.g. Anuradhapura"><button id="searchButton" type="button">Search</button></div><div id="searchStatus" class="sub" aria-live="polite" style="margin-top:8px">Search results will appear below. You must choose one.</div><div id="searchResults" class="results" role="group" aria-label="Matching destinations"></div><div id="selectedPlace" class="selected-place hidden" aria-live="polite"></div><div class="map-wrap"><div class="map-tools"><strong style="font-size:13px">Choose on the map</strong><button type="button" id="useMapPin">Use map pin</button></div><div id="destinationMap" aria-label="Interactive destination map"></div><p class="map-hint">Tap a search-result marker to select it, or tap anywhere on the map and choose “Use map pin”. Map data © OpenStreetMap contributors.</p></div><p class="attribution">Place search by OpenStreetMap contributors. Search results may include towns, stations, bus stands and landmarks.</p></section>
 <section class="panel">
   <span class="label">YOUR CURRENT LOCATION</span>
   <div class="row">
@@ -19,27 +27,56 @@
     <button class="test" id="locateMe" type="button" style="width:auto;margin:0">Refresh</button>
   </div>
 </section>
+<section class="panel" id="journeyPanel">
+  <span class="label">YOUR JOURNEY</span>
+  <div class="journey-grid">
+    <div><small>STRAIGHT-LINE DISTANCE</small><strong id="liveDistance">Waiting for GPS</strong></div>
+    <div><small>GPS ACCURACY</small><strong id="gpsAccuracy">—</strong></div>
+  </div>
+  <p class="sub" id="journeyHint">Select a destination and start the location alarm to track your approach.</p>
+  <div class="progress-track"><div id="approachProgress"></div></div>
+</section>
 <section class="panel"><span class="label">WHEN SHOULD WE ALERT YOU?</span><div class="distances" id="distances"><button class="distance" data-km="5">5 km</button><button class="distance" data-km="2">2 km</button><button class="distance active" data-km="1">1 km</button><button class="distance" data-km="0.5">500 m</button></div><p class="sub" style="margin-top:10px">You'll receive an alert when your phone's GPS estimates that you're within this distance.</p></section>
-<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">📍</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">Test voice announcement</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 1.0: automatically detects your current location when the page opens. Choose a destination from search results or the interactive map. Voice announcement only. No chime or sound effect is included. Keep Safari open; background and locked-screen alarms are not supported reliably.</div></section>
-<p class="footer">StopWake prototype · Version 1.0</p>
+<section class="panel"><div class="row"><div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">Alarm not started</strong><small id="statusText">Choose your destination and start.</small></div></div><div style="font-size:24px">📍</div></div><div id="distanceReadout" class="hidden"><div class="big" id="distanceValue">—</div><div class="sub">Estimated distance to destination</div></div><button class="primary" id="start">Start location alarm</button><button class="test" id="testAlert">Test voice announcement</button><button class="primary secondary hidden" id="stop">Stop alarm</button><div class="notice" id="notice">Version 2.0: live journey dashboard with current location, destination marker and distance updates. Choose a destination from search results or the interactive map. Voice announcement only. No chime or sound effect is included. Keep Safari open; background and locked-screen alarms are not supported reliably.</div></section>
+<p class="footer">StopWake · Version 2.0</p>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let radius=1,watchId=null,alerted=false,customDestination=null,map=null,resultMarkers=[],pinMarker=null,pendingPin=null,currentMarker=null,lastPosition=null;
+let radius=1,watchId=null,alerted=false,customDestination=null,map=null,resultMarkers=[],pinMarker=null,pendingPin=null,currentMarker=null,lastPosition=null,destinationMarker=null,journeyLine=null,lastDistanceKm=null;
 const $=id=>document.getElementById(id);
 const destination=()=>{if(customDestination)return customDestination;const [lat,lon,name]=$('destination').value.split(',');return {lat:+lat,lon:+lon,name}};
 function showCurrentLocation(pos){
   lastPosition=pos;
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  const lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=Math.round(pos.coords.accuracy);
   $('currentLocationTitle').textContent='Current location detected';
-  $('currentLocationText').textContent='GPS accuracy approximately '+Math.round(pos.coords.accuracy)+' metres.';
+  $('currentLocationText').textContent='GPS accuracy approximately '+accuracy+' metres.';
+  $('gpsAccuracy').textContent='±'+accuracy+' m';
   if(map){
     if(currentMarker) currentMarker.setLatLng([lat,lon]);
     else{
       currentMarker=L.circleMarker([lat,lon],{radius:9,color:'#ffffff',weight:3,fillColor:'#1677e8',fillOpacity:1}).addTo(map);
       currentMarker.bindPopup('Your current location');
     }
+    updateJourneyMap();
   }
+  if(customDestination){
+    const d=destination(),km=distanceKm(lat,lon,d.lat,d.lon);
+    lastDistanceKm=km;
+    $('liveDistance').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(2)+' km';
+    $('journeyHint').textContent='Distance is measured in a straight line, not along the road or railway.';
+    $('approachProgress').style.width=Math.max(0,Math.min(100,(1-km/Math.max(radius,0.5))*100))+'%';
+  } else {
+    $('liveDistance').textContent='Choose destination';
+    $('journeyHint').textContent='Select a destination to calculate your distance.';
+  }
+}
+function updateJourneyMap(){
+  if(!map||!lastPosition)return;
+  const d=destination();
+  if(destinationMarker) destinationMarker.setLatLng([d.lat,d.lon]);
+  else destinationMarker=L.marker([d.lat,d.lon]).addTo(map).bindPopup('Your destination: '+d.name);
+  if(journeyLine) journeyLine.setLatLngs([[lastPosition.coords.latitude,lastPosition.coords.longitude],[d.lat,d.lon]]);
+  else journeyLine=L.polyline([[lastPosition.coords.latitude,lastPosition.coords.longitude],[d.lat,d.lon]],{color:'#13b89a',weight:3,dashArray:'7 7'}).addTo(map);
 }
 function detectCurrentLocation(){
   if(!navigator.geolocation){
@@ -73,7 +110,7 @@ function initMap(){
 }
 function selectPlace(lat,lon,name,display){
   customDestination={lat:Number(lat),lon:Number(lon),name};
-  $('destName').textContent=name;$('destination').selectedIndex=-1;
+  $('destName').textContent=name;$('destDetail').textContent=display;$('destination').selectedIndex=-1;updateJourneyMap();if(lastPosition)showCurrentLocation(lastPosition);
   $('searchStatus').textContent='Destination selected. You can change it at any time.';
   $('selectedPlace').replaceChildren();
   const strong=document.createElement('strong');strong.textContent='Your selected destination';
@@ -84,12 +121,14 @@ function selectPlace(lat,lon,name,display){
 
 $('destination').addEventListener('change',()=>{
   customDestination=null;
-  $('destName').textContent=destination().name;
+  $('destName').textContent=destination().name;$('destDetail').textContent='Saved destination · Sri Lanka';updateJourneyMap();if(lastPosition)showCurrentLocation(lastPosition);
   $('searchStatus').textContent='';
   $('searchResults').innerHTML='';
   $('selectedPlace').classList.add('hidden');
+  if(lastPosition)showCurrentLocation(lastPosition);
 });
 initMap();
+$('destDetail').textContent='Saved destination · Sri Lanka';
 detectCurrentLocation();
 $('locateMe').addEventListener('click',detectCurrentLocation);
 $('useMapPin').addEventListener('click',async()=>{
@@ -149,6 +188,6 @@ $('testAlert').addEventListener('click',()=>{
   setStatus('Testing voice alert','Destination announcement requested.',false);
   playVoiceAlert(destination().name);
 });
-$('start').addEventListener('click',()=>{if(!navigator.geolocation){setStatus('Location unavailable','This browser does not support GPS.',false);return;}if(watchId!==null)return;alerted=false;setStatus('Requesting location…','Please allow location access.',true);$('notice').textContent='GPS monitoring is active only while this page remains open in Safari. Locking the iPhone or switching away may pause monitoring; this web prototype is not a reliable background alarm. Test the spoken alert before using this prototype.';watchId=navigator.geolocation.watchPosition(pos=>{showCurrentLocation(pos);const d=destination(),km=distanceKm(pos.coords.latitude,pos.coords.longitude,d.lat,d.lon);$('distanceReadout').classList.remove('hidden');$('distanceValue').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';setStatus('Monitoring your journey','GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m',true);if(km<=radius&&!alerted){alerted=true;setStatus('You have reached '+d.name,'Destination voice announcement.',false);playVoiceAlert(d.name);if('Notification'in window&&Notification.permission==='granted')new Notification('StopWake: '+d.name,{body:'You are approaching your destination. Please get ready to get off.'});}},err=>{setStatus('Could not get location',err.message+' Check Safari location permission.',false);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});$('start').classList.add('hidden');$('stop').classList.remove('hidden');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});});
+$('start').addEventListener('click',()=>{if(!navigator.geolocation){setStatus('Location unavailable','This browser does not support GPS.',false);return;}if(watchId!==null)return;alerted=false;setStatus('Requesting location…','Please allow location access.',true);$('notice').textContent='GPS monitoring works while StopWake remains active in Safari. iOS may pause it when the screen locks or you switch apps. This is a straight-line GPS estimate, not a road or railway route, and it is not a reliable background alarm. Test the spoken alert before using this prototype.';watchId=navigator.geolocation.watchPosition(pos=>{showCurrentLocation(pos);updateJourneyMap();const d=destination(),km=distanceKm(pos.coords.latitude,pos.coords.longitude,d.lat,d.lon);$('distanceReadout').classList.remove('hidden');$('distanceValue').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(2)+' km';$('liveDistance').textContent=km<1?Math.round(km*1000)+' m':km.toFixed(2)+' km';$('gpsAccuracy').textContent='±'+Math.round(pos.coords.accuracy)+' m';$('journeyHint').textContent='Straight-line distance · GPS updates while this page remains active.';$('approachProgress').style.width=Math.max(0,Math.min(100,(1-km/Math.max(radius,0.5))*100))+'%';setStatus('Monitoring your journey','GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m',true);if(km<=radius&&!alerted){alerted=true;setStatus('You have reached '+d.name,'Destination voice announcement.',false);playVoiceAlert(d.name);if('Notification'in window&&Notification.permission==='granted')new Notification('StopWake: '+d.name,{body:'You are approaching your destination. Please get ready to get off.'});}},err=>{setStatus('Could not get location',err.message+' Check Safari location permission.',false);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});$('start').classList.add('hidden');$('stop').classList.remove('hidden');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});});
 $('stop').addEventListener('click',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;$('start').classList.remove('hidden');$('stop').classList.add('hidden');$('distanceReadout').classList.add('hidden');setStatus('Alarm stopped','Choose your destination and start again.',false);});
 </script></body></html>
